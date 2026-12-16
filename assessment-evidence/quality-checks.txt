@@ -1,0 +1,18 @@
+ParkFlow quality checks
+Run date: 2026-12-16
+
+Command: npm run lint
+Result: passed (exit code 0)
+
+Command: npm test
+Result: passed; 1 test file, 8 tests
+
+Command: npm run build
+Result: passed with Vite 8.4.4
+Output: dist/index.html (0.68 kB), CSS (13.38 kB), JavaScript (240.05 kB)
+
+Production preview smoke checks
+- GET / returned HTTP 200.
+- Hashed JavaScript and CSS assets returned HTTP 200.
+- /parkflow-mark.svg returned HTTP 200.
+- /manifest.webmanifest returned HTTP 200.

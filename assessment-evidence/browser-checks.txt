@@ -1,0 +1,31 @@
+ParkFlow assessment verification
+Date: 2026-12-16
+
+Local production preview
+- URL: http://localhost:4173/
+- Attendant login opened the dashboard.
+- Initial dashboard showed 12 spaces, 9 available, 3 occupied, and 3 active sessions.
+- All 12 slot cards rendered; occupied slots were disabled.
+- AVAILABLE and OCCUPIED filters returned 9 and 3 slots before registration.
+- Registered KDX 999Z as an SUV in A-01; confirmation ticket was PF-2026-1043.
+- The new session appeared in Active Sessions. Dashboard then showed 12 spaces, 8 available, 4 occupied, and 4 active sessions.
+- Slot filters then returned 8 available and 4 occupied; all 4 occupied slots were disabled.
+- A temporary PNG upload displayed the vehicle photo preview; Remove cleared it.
+- Reports showed 6 records. North Lot and 2026-12-15 filters returned KDL 220D; a no-match search showed the empty state.
+- CSV export generated the expected header and included KDX 999Z.
+- Logout returned to the login page.
+- Responsive captures were taken at desktop (1920x1200), tablet (1024x900), and a narrow mobile layout (520x1129); tablet and mobile document widths did not exceed their viewport widths.
+- Browser test pages emitted no ParkFlow JavaScript page errors.
+
+Automated checks
+- ESLint/Oxlint: passed.
+- Vitest: 1 test file, 8 tests passed.
+- Vite production build: passed.
+- GitHub Actions run 49776990333 for commit 5bd414eca408434d4513903d5d8e3c5c6845ea22: success.
+
+Vercel
+- Project: park-flow-smart-parking-management-system
+- Repository/production branch: Yadufashije7/ParkFlow-Smart-Parking-Management-System, day1-frontend.
+- Vercel reported the Production deployment for commit 5bd414e as Ready.
+- Deployment URL shown by Vercel: https://park-flow-smart-parking-management-system-hgyt6cv7n.vercel.app
+- Public DNS-over-HTTPS returned Vercel A records, but this environment could not complete an HTTPS request to the deployment IPs. Therefore live browser interaction is not claimed as verified here.

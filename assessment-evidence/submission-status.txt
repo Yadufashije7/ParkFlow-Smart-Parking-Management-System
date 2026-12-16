@@ -1,0 +1,23 @@
+Official candidate submission requirements
+Source: ParkFlow_Practical_Assessment_Transcription.pdf
+Checked: 2026-12-16
+
+1. Complete React project source code - COMPLETE
+   Existing React + Vite frontend is retained; mock data and React state are used.
+
+2. Git repository with meaningful commit history - COMPLETE
+   The project is on day1-frontend and tracks the requested GitHub repository.
+
+3. README, .gitignore and .env.example - COMPLETE
+   All three project files are present.
+
+4. Evidence of testing and successful production build - COMPLETE
+   See quality-checks.txt, browser-checks.txt, screenshots, and parkflow-report.csv.
+
+5. Working frontend demonstration - COMPLETE LOCALLY
+   The local Vite production preview and scripted application flows were verified.
+
+6. Deployed application URL (Vercel or Netlify) - VERCEL READY; EXTERNAL HTTP CHECK PENDING
+   Vercel reports the Production deployment as Ready. The deployment URL is listed in browser-checks.txt.
+   The current environment could not complete an HTTPS request to the Vercel IPs, so live browser
+   interaction is not claimed as independently verified.
