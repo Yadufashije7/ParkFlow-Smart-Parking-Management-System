@@ -32,6 +32,12 @@ npm run build
 
 Enter any email or phone number and a password of at least 6 characters. Select a role before signing in.
 
+Owner and Manager roles can access all modules. Attendants access parking operations, while Cashiers access dashboard, sessions and reports.
+
+## Test coverage
+
+The Vitest suite covers login validation, role navigation, slot filtering, duplicate prevention, vehicle registration, active-session search and report filtering/CSV export.
+
 ## GitHub Actions
 
 The workflow in `.github/workflows/ci.yml` runs linting, automated tests and the production build on pushes and pull requests.

@@ -52,6 +52,12 @@ function Login({ onLogin }) {
       setError('Please enter your email or phone number and password.')
       return
     }
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const phonePattern = /^\+?[0-9\s()-]{7,20}$/
+    if (!emailPattern.test(identity.trim()) && !phonePattern.test(identity.trim())) {
+      setError('Enter a valid email address or phone number.')
+      return
+    }
     if (password.length < 6) {
       setError('Password must be at least 6 characters.')
       return
@@ -70,9 +76,9 @@ function Login({ onLogin }) {
         <form className="login-card" onSubmit={submit} noValidate>
           <div className="login-heading"><span className="mobile-brand">ParkFlow</span><h2>Welcome back</h2><p>Sign in to continue to your workspace</p></div>
           {error && <div className="form-error" role="alert">{error}</div>}
-          <label>Email or phone number<input value={identity} onChange={e => setIdentity(e.target.value)} placeholder="attendant@parkflow.co" /></label>
+          <label>Email or phone number<input type="text" autoComplete="username" value={identity} onChange={e => setIdentity(e.target.value)} placeholder="attendant@parkflow.co" /></label>
           <label>Password
-            <div className="password-field"><input type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" /><button type="button" onClick={() => setShowPassword(v => !v)}>{showPassword ? 'Hide' : 'Show'}</button></div>
+            <div className="password-field"><input type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" /><button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(v => !v)}>{showPassword ? 'Hide' : 'Show'}</button></div>
           </label>
           <label>Role
             <select value={role} onChange={e => setRole(e.target.value)}><option>Owner</option><option>Manager</option><option>Attendant</option><option>Cashier</option></select>
@@ -91,7 +97,11 @@ function Sidebar({ page, setPage, user, onLogout }) {
     ['sessions', 'clock', 'Active Sessions'],
     ['reports', 'chart', 'Reports'],
   ]
-  const allowed = user.role === 'Owner' || user.role === 'Manager' ? items : user.role === 'Cashier' ? items.slice(0, 3) : items.slice(0, 3)
+  const allowed = user.role === 'Owner' || user.role === 'Manager'
+    ? items
+    : user.role === 'Attendant'
+      ? items.filter(item => item[0] !== 'reports')
+      : items.filter(item => item[0] !== 'entry')
   return (
     <aside className="sidebar">
       <div className="brand-lockup sidebar-brand"><div className="brand-mark"><Icon name="car" size={22}/></div><strong>Park<span>Flow</span></strong></div>
@@ -101,11 +111,11 @@ function Sidebar({ page, setPage, user, onLogout }) {
   )
 }
 
-function Header({ title, user }) {
-  return <header className="topbar"><button className="mobile-menu" aria-label="Open menu">☰</button><div><p className="breadcrumb">Central Parking <span>/</span> {title}</p><h1>{title}</h1></div><div className="profile"><div className="avatar">{user.name.split(' ').map(n => n[0]).join('')}</div><div><strong>{user.name}</strong><span>{user.role}</span></div></div></header>
+function Header({ title, user, onLogout }) {
+  return <header className="topbar"><div><p className="breadcrumb">Central Parking <span>/</span> {title}</p><h1>{title}</h1></div><div className="profile"><div className="avatar">{user.name.split(' ').map(n => n[0]).join('')}</div><div><strong>{user.name}</strong><span>{user.role}</span></div><button className="mobile-logout" type="button" onClick={onLogout} aria-label="Log out"><Icon name="logout" size={18}/></button></div></header>
 }
 
-function Dashboard({ slots, setPage, sessions }) {
+function Dashboard({ slots, setPage, sessions, onSelectSlot }) {
   const [filter, setFilter] = useState('ALL')
   const filteredSlots = slots.filter(slot => filter === 'ALL' || slot.status === filter)
   const occupied = slots.filter(slot => slot.status === 'OCCUPIED').length
@@ -119,15 +129,15 @@ function Dashboard({ slots, setPage, sessions }) {
       </section>
       <section className="panel slots-panel">
         <div className="panel-heading"><div><h2>Parking slots</h2><p>Central Parking</p></div><div className="filter-tabs">{['ALL','AVAILABLE','OCCUPIED'].map(value => <button key={value} className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{value}</button>)}</div></div>
-        <div className="slot-grid">{filteredSlots.map(slot => <button key={slot.id} className={`parking-slot ${slot.status.toLowerCase()}`} disabled={slot.status === 'OCCUPIED'} onClick={() => setPage('entry')}><span className="slot-label">{slot.id}</span><div className="slot-illustration"><Icon name="car" size={29}/></div><span className="slot-status">{slot.status}</span></button>)}</div>
+        <div className="slot-grid">{filteredSlots.map(slot => <button key={slot.id} className={`parking-slot ${slot.status.toLowerCase()}`} disabled={slot.status === 'OCCUPIED'} onClick={() => { onSelectSlot(slot.id); setPage('entry') }}><span className="slot-label">{slot.id}</span><div className="slot-illustration"><Icon name="car" size={29}/></div><span className="slot-status">{slot.status}</span></button>)}</div>
         {filteredSlots.length === 0 && <div className="empty-state">No parking slots match this filter.</div>}
       </section>
     </div>
   )
 }
 
-function Entry({ slots, sessions, setSessions, setSlots, setPage }) {
-  const [form, setForm] = useState({ plate: '', type: 'Sedan', phone: '', slot: '' })
+function Entry({ slots, sessions, setSessions, setSlots, setPage, selectedSlot }) {
+  const [form, setForm] = useState({ plate: '', type: 'Sedan', phone: '', slot: selectedSlot || '' })
   const [photo, setPhoto] = useState(null)
   const [errors, setErrors] = useState({})
   const [ticket, setTicket] = useState(null)
@@ -141,17 +151,20 @@ function Entry({ slots, sessions, setSessions, setSlots, setPage }) {
   function submit(event) {
     event.preventDefault()
     const nextErrors = {}
-    if (!form.plate.trim()) nextErrors.plate = 'Vehicle registration number is required.'
-    else if (sessions.some(session => session.plate.toLowerCase() === form.plate.trim().toLowerCase())) nextErrors.plate = 'This vehicle already has an active session.'
+    const normalizedPlate = form.plate.trim().toUpperCase()
+    if (!normalizedPlate) nextErrors.plate = 'Vehicle registration number is required.'
+    else if (sessions.some(session => session.plate.replace(/[^A-Z0-9]/gi, '') === normalizedPlate.replace(/[^A-Z0-9]/gi, ''))) nextErrors.plate = 'This vehicle already has an active session.'
+    if (form.phone.trim() && !/^\+?[0-9\s()-]{7,20}$/.test(form.phone.trim())) nextErrors.phone = 'Enter a valid phone number.'
     if (!form.slot) nextErrors.slot = 'Please select an available parking slot.'
+    else if (!slots.some(slot => slot.id === form.slot && slot.status === 'AVAILABLE')) nextErrors.slot = 'This parking slot is no longer available.'
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
     const now = new Date()
     const generated = `PF-${now.getFullYear()}-${String(1043 + sessions.length - 3).padStart(4, '0')}`
     const entry = now.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    setSessions(current => [...current, { ticket: generated, plate: form.plate.trim().toUpperCase(), type: form.type, slot: form.slot, entry, status: 'ACTIVE', lot: 'Central Parking', phone: form.phone }])
+    setSessions(current => [...current, { ticket: generated, plate: normalizedPlate, type: form.type, slot: form.slot, entry, status: 'ACTIVE', lot: 'Central Parking', phone: form.phone }])
     setSlots(current => current.map(slot => slot.id === form.slot ? { ...slot, status: 'OCCUPIED' } : slot))
-    setTicket({ ticket: generated, plate: form.plate.trim().toUpperCase(), slot: form.slot })
+    setTicket({ ticket: generated, plate: normalizedPlate, slot: form.slot })
   }
   return (
     <div className="page-content entry-layout">
@@ -160,7 +173,7 @@ function Entry({ slots, sessions, setSessions, setSlots, setPage }) {
         <div className="form-grid">
           <label className="field">Vehicle registration number<input className={errors.plate ? 'invalid' : ''} value={form.plate} onChange={e => update('plate', e.target.value)} placeholder="e.g. KDA 234A"/>{errors.plate && <span className="field-error">{errors.plate}</span>}</label>
           <label className="field">Vehicle type<select value={form.type} onChange={e => update('type', e.target.value)}><option>Sedan</option><option>SUV</option><option>Van</option><option>Motorcycle</option><option>Truck</option></select></label>
-          <label className="field">Customer phone <small>(optional)</small><input value={form.phone} onChange={e => update('phone', e.target.value)} placeholder="+254 700 000 000"/></label>
+          <label className="field">Customer phone <small>(optional)</small><input value={form.phone} onChange={e => update('phone', e.target.value)} placeholder="+254 700 000 000"/>{errors.phone && <span className="field-error">{errors.phone}</span>}</label>
         </div>
         <fieldset className="slot-picker"><legend>Available parking slot</legend>{available.map(slot => <label key={slot.id} className={form.slot === slot.id ? 'selected' : ''}><input type="radio" name="slot" value={slot.id} checked={form.slot === slot.id} onChange={e => update('slot', e.target.value)} /><span>{slot.id}</span></label>)}{errors.slot && <span className="field-error">{errors.slot}</span>}</fieldset>
         <div className="photo-section"><label className="photo-upload"><input type="file" accept="image/*" capture="environment" onChange={handlePhoto}/><Icon name="camera" size={22}/><span>{photo ? 'Change vehicle photo' : 'Add vehicle photo'}</span><small>JPEG or PNG</small></label>{photo && <div className="photo-preview"><img src={photo.url} alt="Vehicle preview"/><button type="button" onClick={() => setPhoto(null)}>Remove</button></div>}</div>
@@ -234,12 +247,22 @@ export default function App() {
   const [page, setPage] = useState('dashboard')
   const [slots, setSlots] = useState(initialSlots)
   const [sessions, setSessions] = useState(initialSessions)
+  const [selectedSlot, setSelectedSlot] = useState('')
+  function navigateTo(nextPage) {
+    if (nextPage !== 'entry') setSelectedSlot('')
+    setPage(nextPage)
+  }
+  function logout() {
+    setSelectedSlot('')
+    setPage('dashboard')
+    setUser(null)
+  }
   if (!user) return <Login onLogin={setUser}/>
   const titles = { dashboard: 'Dashboard', entry: 'Vehicle Entry', sessions: 'Active Sessions', reports: 'Reports' }
   return (
     <div className="app-shell">
-      <Sidebar page={page} setPage={setPage} user={user} onLogout={() => setUser(null)}/>
-      <main className="main-area"><Header title={titles[page]} user={user}/>{page === 'dashboard' && <Dashboard slots={slots} setPage={setPage} sessions={sessions}/>} {page === 'entry' && <Entry slots={slots} sessions={sessions} setSessions={setSessions} setSlots={setSlots} setPage={setPage}/>} {page === 'sessions' && <Sessions sessions={sessions}/>} {page === 'reports' && <Reports sessions={sessions} slots={slots}/>}</main>
+      <Sidebar page={page} setPage={navigateTo} user={user} onLogout={logout}/>
+      <main className="main-area"><Header title={titles[page]} user={user} onLogout={logout}/>{page === 'dashboard' && <Dashboard slots={slots} setPage={navigateTo} sessions={sessions} onSelectSlot={setSelectedSlot}/>} {page === 'entry' && <Entry slots={slots} sessions={sessions} setSessions={setSessions} setSlots={setSlots} setPage={navigateTo} selectedSlot={selectedSlot}/>} {page === 'sessions' && <Sessions sessions={sessions}/>} {page === 'reports' && <Reports sessions={sessions} slots={slots}/>}</main>
     </div>
   )
 }
