@@ -1,0 +1,9 @@
+{
+  "name": "ParkFlow Smart Parking",
+  "short_name": "ParkFlow",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#17255a",
+  "icons": []
+}
