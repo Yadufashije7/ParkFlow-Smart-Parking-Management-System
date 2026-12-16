@@ -17,7 +17,6 @@ Checked: 2026-12-16
 5. Working frontend demonstration - COMPLETE LOCALLY
    The local Vite production preview and scripted application flows were verified.
 
-6. Deployed application URL (Vercel or Netlify) - VERCEL READY; EXTERNAL HTTP CHECK PENDING
-   Vercel reports the Production deployment as Ready. The deployment URL is listed in browser-checks.txt.
-   The current environment could not complete an HTTPS request to the Vercel IPs, so live browser
-   interaction is not claimed as independently verified.
+6. Deployed application URL (Vercel or Netlify) - COMPLETE
+   Vercel reports the Production deployment as Ready. The stable production URL and HTTP 200 checks
+   are listed in browser-checks.txt. Interactive flows were verified in the local production preview.

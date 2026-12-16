@@ -21,11 +21,12 @@ Automated checks
 - ESLint/Oxlint: passed.
 - Vitest: 1 test file, 8 tests passed.
 - Vite production build: passed.
-- GitHub Actions run 49776990333 for commit 5bd414eca408434d4513903d5d8e3c5c6845ea22: success.
+- GitHub Actions run 49787365286 for commit 494e43467ea90a4be1d5c889345fd04438de9769: success.
 
 Vercel
 - Project: park-flow-smart-parking-management-system
 - Repository/production branch: Yadufashije7/ParkFlow-Smart-Parking-Management-System, day1-frontend.
-- Vercel reported the Production deployment for commit 5bd414e as Ready.
-- Deployment URL shown by Vercel: https://park-flow-smart-parking-management-system-hgyt6cv7n.vercel.app
-- Public DNS-over-HTTPS returned Vercel A records, but this environment could not complete an HTTPS request to the deployment IPs. Therefore live browser interaction is not claimed as verified here.
+- Vercel reported the Production deployment for commit 494e434 as Ready.
+- Stable production domain shown by Vercel with Valid Configuration: https://park-flow-smart-parking-management.vercel.app
+- HTTPS GET to the production domain returned HTTP 200 and the ParkFlow title. The JavaScript bundle, stylesheet, manifest and brand SVG also returned HTTP 200 when resolved to Vercel's public IPs.
+- Browser automation could not resolve the public domain through the local DNS resolver; interactive flows were therefore tested in the local production preview rather than the live browser.
