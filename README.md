@@ -20,6 +20,19 @@ npm install
 npm run dev
 ```
 
+## Deploy to Vercel
+
+This project includes `vercel.json` with the Vite framework, install/build commands and `dist` output directory. To connect it:
+
+1. Push this project to a GitHub repository.
+2. Sign in at [Vercel](https://vercel.com/) and choose **Add New → Project**.
+3. Import the GitHub repository and approve Vercel's GitHub access if prompted.
+4. Confirm the detected settings: framework **Vite**, install command `npm ci`, build command `npm run build`, output directory `dist`.
+5. Select **Deploy**. Vercel will provide a public `*.vercel.app` URL after the build completes.
+6. To deploy later changes automatically, push commits to the connected repository. The production branch is normally `main`; set it in Vercel's project Git settings if you want to use another branch.
+
+No environment variables are required for this mock-data frontend. Do not configure `VITE_API_URL` unless the app is changed to use a real API.
+
 ## Quality checks
 
 ```bash
